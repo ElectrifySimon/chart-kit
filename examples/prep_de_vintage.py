@@ -56,8 +56,7 @@ payload = {
     "meta": {
         "title": ("Three fifths of Germany's registered generating capacity was commissioned "
                   "before 1990, and the median unit dates from 1989."),
-        "unit": ("Gigawatts of capacity commissioned by year, cumulative, 830 generating units "
-                 "in the German plant register."),
+        "unit": "Cumulative capacity commissioned by year, GW. n = 830 units.",
         "source": "Source: Bundesnetzagentur and Umweltbundesamt (2020).",
     },
     "facts": {
