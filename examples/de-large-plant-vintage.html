@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Figure</title>
+<!-- Vendor Figtree and echarts next to this file. Missing fonts fall back to the system stack. -->
+<style>
+@font-face{font-family:Figtree;src:url(../vendor/figtree-latin-400-normal.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Figtree;src:url(../vendor/figtree-latin-500-normal.woff2) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:Figtree;src:url(../vendor/figtree-latin-600-normal.woff2) format('woff2');font-weight:600;font-display:swap}
+@font-face{font-family:Figtree;src:url(../vendor/figtree-latin-700-normal.woff2) format('woff2');font-weight:700;font-display:swap}
+:root{
+  --bg:#f5f7fa;--surface:#fff;--ink:#0f172a;--ink2:#334155;--muted:#64748b;
+  --line:#e2e8f0;--line2:#cbd5e1;--blue:#0073AB;--blueInk:#006191;--radius:16px;
+  --shadow:0 1px 2px rgba(15,23,42,.04),0 12px 32px -18px rgba(15,23,42,.25);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink2);font-family:Figtree,"Helvetica Neue",Arial,sans-serif;
+  font-size:18px;line-height:1.7;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1180px;margin:0 auto;padding:56px 28px 72px}
+.label{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--blue);font-weight:700;margin:0 0 14px}
+.lede{color:var(--ink);font-size:clamp(26px,2.9vw,34px);font-weight:700;line-height:1.15;
+  letter-spacing:-.02em;margin:0 0 22px;max-width:36ch}
+.card{margin:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  padding:20px 20px 16px;box-shadow:var(--shadow);position:relative}
+.fig-title{font-size:15px;font-weight:700;color:#000;line-height:1.3;margin:0 0 2px}
+.fig-unit{font-size:12.5px;color:#475569;margin:2px 0 14px;max-width:80ch}
+.plot{width:100%;height:430px}
+.foot{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;margin-top:8px}
+.source{font-size:11px;line-height:1.45;color:var(--muted);margin:0;max-width:80ch}
+.note{font-size:12.5px;line-height:1.55;color:#7a766f;margin:16px 0 0;max-width:74ch}
+.badge{position:absolute;left:36px;top:64px;display:flex;gap:12px;background:#fff;border:1px solid var(--line);
+  border-radius:8px;padding:6px 11px;box-shadow:0 8px 24px -12px rgba(15,23,42,.3);
+  font-size:13.5px;font-weight:600;font-variant-numeric:tabular-nums}
+@media(max-width:960px){.wrap{padding:40px 20px 56px}.plot{height:360px}}
+@media(max-width:560px){.plot{height:320px}.foot{flex-direction:column;gap:10px}}
+</style>
+</head>
+<body>
+<div class="wrap" id="wrap"></div>
+
+<link rel="stylesheet" href="../chart-kit.css">
+<script src="../vendor/echarts.min.js"></script>
+<script src="../data/de-large-plant-vintage.js"></script>
+<script src="../chart-kit.js"></script>
+<script src="../types/progressive-line.js"></script>
+<!-- Kit mode: add <link rel="stylesheet" href="chart-kit.css"> and the kit scripts, then the adapter
+     below delegates the card, the clock and the replay button to ChartKit.mount. -->
+<script>
+/* ------------------------------------------------------------------ config */
+const FIGURE = {
+  label: 'Figure',
+  lede: '',
+  title: window.CHART_DATA.meta.title,
+  unit: window.CHART_DATA.meta.unit,
+  source: window.CHART_DATA.meta.source,
+  note: window.CHART_DATA.meta.note,
+  type: 'progressive-line',
+  height: 430,
+  data: window.CHART_DATA.series,
+  options: {
+    x: {min: 1955, max: 2020, step: 10},
+    y: {min: 0, max: 90, step: 10},
+    value: {prefix: '', suffix: ' GW', decimals: 1},
+    nudgeAfterX: 2008
+  }
+};
+
+/* ------------------------------------------------------------------ tokens */
+const T = {ink:'#0f172a', muted:'#64748b', line:'#e2e8f0', line2:'#cbd5e1', blue:'#0073AB'};
+const PALETTE = ['#0073a7','#f3913a','#fdc428','#90d7c8','#d35079','#95c11f',
+                 '#976e46','#64748b','#0ea5e9','#8b5cf6','#ef4444','#14b8a6'];
+const FONT = 'Figtree, "Helvetica Neue", Arial, sans-serif';
+
+/* ------------------------------------------------------------------- shell */
+function el(tag, cls, text) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text != null) n.textContent = text;
+  return n;
+}
+
+function shell(host, f) {
+  host.innerHTML = '';
+  if (f.label) host.appendChild(el('p', 'label', f.label));
+  if (f.lede) host.appendChild(el('h1', 'lede', f.lede));
+  const card = el('figure', 'card');
+  if (f.title) card.appendChild(el('p', 'fig-title', f.title));
+  if (f.unit) card.appendChild(el('p', 'fig-unit', f.unit));
+  const plot = el('div', 'plot');
+  if (f.height) plot.style.height = f.height + 'px';
+  card.appendChild(plot);
+  const foot = el('div', 'foot');
+  foot.appendChild(el('p', 'source', f.source || ''));
+  card.appendChild(foot);
+  host.appendChild(card);
+  if (f.note) host.appendChild(el('p', 'note', f.note));
+  return plot;
+}
+
+/* ------------------------------------------------- stock adapter (no kit) */
+function axis(extra) {
+  return Object.assign({
+    axisLine: {lineStyle: {color: T.line2}},
+    axisTick: {show: false},
+    axisLabel: {color: T.muted, fontSize: 11, fontFamily: 'Figtree'},
+    splitLine: {show: true, lineStyle: {color: T.line}}
+  }, extra || {});
+}
+
+function isPairs(data) {
+  return Array.isArray(data) && data.length && Array.isArray(data[0]) && typeof data[0][0] === 'number';
+}
+
+function stockOption(f) {
+  const o = f.options || {};
+  const type = f.type;
+  const base = {
+    color: PALETTE,
+    textStyle: {fontFamily: FONT, color: T.ink},
+    grid: {left: 4, right: 18, top: 26, bottom: 34, containLabel: true},
+    tooltip: {
+      trigger: 'axis', backgroundColor: '#fff', borderColor: T.line, borderWidth: 1,
+      padding: [10, 12], textStyle: {color: T.ink, fontSize: 12.5, fontFamily: FONT},
+      axisPointer: {type: 'line', lineStyle: {color: T.line2, width: 1}},
+      extraCssText: 'box-shadow:0 8px 24px -12px rgba(15,23,42,.3);border-radius:8px;'
+    }
+  };
+
+  if (isPairs(f.data)) {
+    const xs = f.data.map(d => d[0]), ys = f.data.map(d => d[1]);
+    const xMin = (o.x && o.x.min != null) ? o.x.min : Math.min(...xs);
+    const xMax = (o.x && o.x.max != null) ? o.x.max : Math.max(...xs);
+    const yMax = (o.y && o.y.max != null) ? o.y.max : Math.ceil(Math.max(...ys) / 10) * 10;
+    base.xAxis = axis({type: 'value', min: xMin, max: xMax, interval: (o.x && o.x.step) || 10,
+      splitLine: {show: false}, axisLabel: {color: T.muted, fontSize: 11, fontFamily: 'Figtree',
+        formatter: v => String(Math.round(v))}});
+    base.yAxis = axis({type: 'value', min: 0, max: yMax, interval: (o.y && o.y.step) || (yMax / 8),
+      axisLabel: {color: T.muted, fontSize: 11, fontFamily: 'Figtree',
+        formatter: v => String(Math.round(v))}});
+    const series = {
+      type: type === 'area' ? 'line' : type,
+      data: f.data.map(d => [d[0], d[1]]),
+      symbol: type === 'scatter' ? 'circle' : 'none',
+      symbolSize: type === 'scatter' ? 7 : undefined,
+      lineStyle: {width: 2, color: T.blue},
+      itemStyle: {color: T.blue},
+      areaStyle: type === 'area' ? {color: 'rgba(0,115,167,.10)'} : undefined
+    };
+    base.series = [series];
+    return base;
+  }
+
+  // categories + several series
+  let cats = (f.data.categories || []).slice();
+  let rows = (f.data.series || []).map(s => ({name: s.name, values: s.values.slice()}));
+  if (o.sort && rows.length) {                       // bars read best sorted
+    const key = rows[0].values;
+    const order = cats.map((_, i) => i).sort((a, b) => o.sort === 'asc' ? key[a] - key[b] : key[b] - key[a]);
+    cats = order.map(i => cats[i]);
+    rows = rows.map(r => ({name: r.name, values: order.map(i => r.values[i])}));
+  }
+  const series = rows.map((s, i) => ({
+    name: s.name, type: type === 'area' ? 'line' : type,
+    data: s.values,
+    symbol: 'none',
+    lineStyle: {width: 2, color: PALETTE[i % PALETTE.length]},
+    itemStyle: {color: PALETTE[i % PALETTE.length]},
+    areaStyle: type === 'area' ? {opacity: 0.12} : undefined,
+    barMaxWidth: 26,
+    label: o.showValues ? {show: true, position: 'right', fontSize: 11, color: '#475569'} : undefined
+  }));
+  const catAxis = axis({type: 'category', data: cats, splitLine: {show: false},
+    axisLabel: {color: T.muted, fontSize: 11, fontFamily: 'Figtree'}});
+  const valAxis = axis({type: 'value', axisLabel: {color: T.muted, fontSize: 11, fontFamily: 'Figtree'}});
+  if (o.horizontal) { base.xAxis = valAxis; base.yAxis = catAxis; }
+  else { base.xAxis = catAxis; base.yAxis = valAxis; }
+  base.series = series;
+  if (series.length > 1) {
+    base.legend = {bottom: 0, left: 'center', icon: 'roundRect', itemWidth: 9, itemHeight: 9,
+      itemGap: 14, textStyle: {color: '#475569', fontSize: 11}};
+    base.grid.bottom = 56;
+  }
+  return base;
+}
+
+/* -------------------------------------------------------------------- mount */
+const host = document.getElementById('wrap');
+// chart-kit path: it owns the card, the clock and the controls
+if (window.ChartKit && window.ChartKit.get && window.ChartKit.get(FIGURE.type)) {
+  if (FIGURE.label) host.appendChild(el('p', 'label', FIGURE.label));
+  if (FIGURE.lede) host.appendChild(el('h1', 'lede', FIGURE.lede));
+  const cardHost = document.createElement('div');
+  host.appendChild(cardHost);
+  const h = ChartKit.mount(cardHost, {
+    type: FIGURE.type, data: FIGURE.data, title: FIGURE.title, unit: FIGURE.unit,
+    source: FIGURE.source, note: FIGURE.note, duration: 7000, options: FIGURE.options
+  });
+  window.__chart = h;
+} else {
+  const plot = shell(host, FIGURE);
+  const chart = echarts.init(plot, null, {renderer: 'canvas'});
+  chart.setOption(stockOption(FIGURE));
+  const resize = () => chart.resize();
+  window.addEventListener('resize', resize);
+  if (window.ResizeObserver) new ResizeObserver(() => requestAnimationFrame(resize)).observe(plot);
+  window.__chart = {chart: chart, state: {drawn: true}, resize: resize};
+}
+</script>
+</body>
+</html>

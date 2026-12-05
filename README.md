@@ -31,6 +31,7 @@ This kit owns the surroundings, so a new type is a small file:
     title: 'Annual ... investment, 1955 to 2025',
     unit: 'Billion 2025 dollars, ...',
     source: 'Source: FERC and EEI ...',
+    note: 'Optional caveat under the card',
     duration: 7000,
     options: {x: {min: 1955, max: 2025, step: 10}, y: {min: 0, max: 40, step: 5}}
   });
@@ -88,6 +89,7 @@ type mounted.
 | `chart-kit.css` | page, figure card, control and badge styles, breakpoints |
 | `types/progressive-line.js` | the first type: line that draws itself, head readout |
 | `data/transmission-investment.js` | generated data, 1,401 dense points |
+| `examples/` | worked figures: German plant vintage from Luminus, with its prep script |
 | `gen_data.py` | regenerates that data file from the yearly series |
 | `index.html` | working example, the transmission figure |
 | `self-test.html` | 16 assertions over the kit and the mounted type |

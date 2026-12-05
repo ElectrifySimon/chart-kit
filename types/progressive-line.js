@@ -33,7 +33,10 @@
       var yStep = (o.y && o.y.step) || (yMax / 8);
 
       function fmt(y) {
-        return value.prefix + y.toFixed(value.decimals) + value.suffix;
+        var n = Number(y).toLocaleString('en-GB', {
+          minimumFractionDigits: value.decimals, maximumFractionDigits: value.decimals
+        });
+        return value.prefix + n + value.suffix;
       }
       function headLabel(x, y) {
         if (o.headLabel) return o.headLabel(x, y);

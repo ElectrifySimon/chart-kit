@@ -135,6 +135,7 @@
     fig.appendChild(foot);
 
     host.appendChild(fig);
+    if (spec.note) host.appendChild(el('p', 'ck-note', spec.note));
     return {root: fig, plot: plot, source: source, button: btn, badge: badge};
   }
 
