@@ -55,13 +55,12 @@ const FIGURE = {
   title: window.CHART_DATA.meta.title,
   unit: window.CHART_DATA.meta.unit,
   source: window.CHART_DATA.meta.source,
-  note: window.CHART_DATA.meta.note,
   type: 'progressive-line',
   height: 430,
   data: window.CHART_DATA.series,
   options: {
     x: {min: 1955, max: 2020, step: 10},
-    y: {min: 0, max: 90, step: 10},
+    y: {min: 0, max: 120, step: 20},
     value: {prefix: '', suffix: ' GW', decimals: 1},
     nudgeAfterX: 2008
   }
