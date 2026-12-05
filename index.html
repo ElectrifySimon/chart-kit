@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Annual investor-owned utility transmission investment</title>
+<link rel="stylesheet" href="vendor/fonts.css">
+<link rel="stylesheet" href="chart-kit.css">
+</head>
+<body class="ck-page">
+<div class="ck-wrap">
+  <p class="ck-label">Figure</p>
+  <h1 class="ck-lede">Transmission spending is at a record, and the last build-out peaked at less than half of today.</h1>
+  <div id="chart"></div>
+  <p class="ck-note" id="note"></p>
+</div>
+
+<script src="vendor/echarts.min.js"></script>
+<script src="chart-kit.js"></script>
+<script src="types/progressive-line.js"></script>
+<script src="data/transmission-investment.js"></script>
+<script>
+  var D = window.CHART_DATA;
+  var handle = ChartKit.mount(document.getElementById('chart'), {
+    type: 'progressive-line',
+    data: D.series,
+    title: D.meta.title,
+    unit: D.meta.unit,
+    source: D.meta.source,
+    duration: 7000,
+    options: {
+      x: {min: 1955, max: 2025, step: 10},
+      y: {min: 0, max: 40, step: 5},
+      value: {prefix: '$', suffix: 'B', decimals: 1},
+      nudgeAfterX: 2018
+    }
+  });
+  document.getElementById('note').textContent = D.meta.note;
+  window.__chart = handle;
+</script>
+</body>
+</html>

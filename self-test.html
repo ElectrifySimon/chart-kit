@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>chart-kit self test</title>
+<link rel="stylesheet" href="vendor/fonts.css">
+<link rel="stylesheet" href="chart-kit.css">
+<style>body{padding:24px} .ck-plot{height:280px}</style>
+</head>
+<body class="ck-page">
+<div class="ck-wrap" style="padding:0">
+  <h1 class="ck-lede" style="font-size:22px">chart-kit self test</h1>
+  <div id="chart"></div>
+  <pre id="out" class="ck-selftest"></pre>
+</div>
+
+<script src="vendor/echarts.min.js"></script>
+<script src="chart-kit.js"></script>
+<script src="types/progressive-line.js"></script>
+<script src="data/transmission-investment.js"></script>
+<script>
+(function () {
+  var results = [];
+  function check(name, ok, detail) {
+    results.push({name: name, ok: !!ok, detail: detail == null ? '' : String(detail)});
+  }
+  function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function inkShare(canvas) {
+    var ctx = canvas.getContext('2d');
+    var d = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+    var ink = 0, tot = 0;
+    for (var i = 0; i < d.length; i += 4 * 5) {
+      tot++;
+      if (d[i + 3] > 8 && !(d[i] > 246 && d[i + 1] > 246 && d[i + 2] > 244)) ink++;
+    }
+    return tot ? ink / tot : 0;
+  }
+
+  var D = window.CHART_DATA;
+  var host = document.getElementById('chart');
+  var handle;
+
+  (async function run() {
+    // registry
+    check('registry lists progressive-line', ChartKit.types().indexOf('progressive-line') >= 0, ChartKit.types().join(','));
+    check('unknown type throws', (function () {
+      try { ChartKit.mount(document.createElement('div'), {type: 'nope'}); return false; }
+      catch (e) { return true; }
+    })());
+
+    // mount
+    var w0 = window.innerWidth;
+    handle = ChartKit.mount(host, {
+      type: 'progressive-line',
+      data: D.series,
+      title: D.meta.title,
+      unit: D.meta.unit,
+      source: D.meta.source,
+      duration: 1600,
+      options: {x: {min: 1955, max: 2025, step: 10}, y: {min: 0, max: 40, step: 5}, nudgeAfterX: 2018}
+    });
+
+    check('figure shell built', !!host.querySelector('.ck-figure'));
+    check('title rendered', (host.querySelector('.ck-title') || {}).textContent === D.meta.title);
+    check('source rendered', /FERC and EEI/.test((host.querySelector('.ck-source') || {}).textContent || ''));
+    check('canvas exists', host.querySelectorAll('.ck-plot canvas').length === 1);
+    check('chart width tracks container',
+      Math.abs(handle.chart.getWidth() - host.querySelector('.ck-plot').clientWidth) <= 2,
+      handle.chart.getWidth() + ' vs ' + host.querySelector('.ck-plot').clientWidth);
+
+    await wait(400);
+    var mid = handle.state.lastX;
+    check('sweep advances (mid run)', mid > 1955 && mid < 2025, 'x=' + mid);
+
+    await wait(1800);
+    var s = handle.state;
+    check('sweep completes', s.done === true, 'done=' + s.done);
+    check('lands on last point', Math.round(s.lastX) === 2025, 'x=' + s.lastX);
+    check('frames drawn', s.frames > 80, 'frames=' + s.frames);
+    check('frame rate near 60', s.fps >= 45, 'fps=' + s.fps);
+    check('tooltip armed at end', !!handle.chart.getOption().tooltip && handle.chart.getOption().tooltip[0].trigger === 'axis');
+    check('canvas has ink', inkShare(host.querySelector('.ck-plot canvas')) > 0.05,
+      (inkShare(host.querySelector('.ck-plot canvas')) * 100).toFixed(1) + '%');
+
+    // replay
+    host.querySelector('.ck-btn').click();
+    await wait(300);
+    check('replay restarts', handle.state.frames > 5 && handle.state.lastX < 2025,
+      'frames=' + handle.state.frames + ' x=' + handle.state.lastX.toFixed(1));
+
+    // resize
+    var plot = host.querySelector('.ck-plot');
+    plot.style.width = '520px';
+    handle.resize();
+    await wait(120);
+    check('resize follows the container', Math.abs(handle.chart.getWidth() - plot.clientWidth) <= 2,
+      handle.chart.getWidth() + ' vs ' + plot.clientWidth);
+
+    // report
+    var pass = results.filter(function (r) { return r.ok; }).length;
+    var fail = results.length - pass;
+    var text = results.map(function (r) {
+      return (r.ok ? 'PASS  ' : 'FAIL  ') + r.name + (r.detail ? '   [' + r.detail + ']' : '');
+    }).join('\n') + '\n\n' + pass + ' passed, ' + fail + ' failed';
+    document.getElementById('out').textContent = text;
+    document.getElementById('out').className = 'ck-selftest ' + (fail ? 'fail' : 'pass');
+    window.__selfTest = {pass: pass, fail: fail, results: results};
+  })();
+})();
+</script>
+</body>
+</html>

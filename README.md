@@ -1,0 +1,101 @@
+# chart-kit
+
+Shared infrastructure for custom charts. A custom chart is one that no engine ships: the
+progressive line, the load duration curve with a shaded band, a slope chart, a ridge of hourly
+profiles. The chart type changes; everything around it does not.
+
+This kit owns the surroundings, so a new type is a small file:
+
+| Concern | Where |
+|---|---|
+| House tokens and palette | `chart-kit.js` (`TOKENS`, `PALETTE`), `chart-kit.css` |
+| Figure card: title, unit, source, replay | `ChartKit.shell()`, `.ck-figure` |
+| Axis, gridline and tooltip defaults | `ChartKit.axisX`, `axisY`, `tip`, `base` |
+| The animation clock, fps telemetry, reduced motion | `ChartKit.mount()` |
+| Resize, replay, destroy | `ChartKit.mount()` |
+| Type registry | `ChartKit.register(name, {create})` |
+
+## Use it
+
+```html
+<link rel="stylesheet" href="vendor/fonts.css">
+<link rel="stylesheet" href="chart-kit.css">
+<script src="vendor/echarts.min.js"></script>
+<script src="chart-kit.js"></script>
+<script src="types/progressive-line.js"></script>
+<script src="data/my-series.js"></script>
+<script>
+  ChartKit.mount(document.getElementById('chart'), {
+    type: 'progressive-line',
+    data: window.CHART_DATA.series,     // [[x, y], ...]
+    title: 'Annual ... investment, 1955 to 2025',
+    unit: 'Billion 2025 dollars, ...',
+    source: 'Source: FERC and EEI ...',
+    duration: 7000,
+    options: {x: {min: 1955, max: 2025, step: 10}, y: {min: 0, max: 40, step: 5}}
+  });
+</script>
+```
+
+`ChartKit.mount` returns a handle: `{chart, state, draw, play, replay, finish, resize, destroy}`.
+`state` carries `{frames, progress, fps, done, lastX, lastY}`, which is what the tests read.
+
+## Add a type
+
+A type supplies `create(ctx)` returning three things:
+
+```js
+ChartKit.register('my-type', {
+  create: function (ctx) {
+    // ctx: {chart, data, options, tokens, palette, shell, state}
+    return {
+      option: {...},                       // initial ECharts option
+      frame: function (frac, state) {      // partial option, merged every tick
+        return {series: [{id: 'main', data: slice}]};
+      },
+      done: function (state) {             // partial option, merged once at the end
+        return {tooltip: ChartKit.tip(...)};
+      },
+      resize: function (state) {}          // optional, after chart.resize()
+    };
+  }
+});
+```
+
+Rules that keep types interchangeable:
+
+- Give every series an `id` and update by merge. Never `setOption(opt, true)`.
+- Pass `animation: false` inside `frame`, or the tick fights the tween.
+- Round any fractional x before it reaches an axis label or a tooltip.
+- Leave the card, the clock, the replay button and the tooltip to the kit. A type that builds
+  its own DOM breaks the shared look and the tests.
+
+## Verify
+
+`self-test.html` mounts the progressive line at 1.6 s and asserts 16 things: registry, shell,
+canvas, width tracking, mid-run progress, completion, frame count, frame rate, tooltip arming,
+ink on the canvas, replay, and resize. Open it in a browser and read the block at the foot, or
+read `window.__selfTest` from the console.
+
+Run it after any change to `chart-kit.js`. A type is not done until the self test passes with the
+type mounted.
+
+## Files
+
+| Path | What |
+|---|---|
+| `chart-kit.js` | tokens, axes, tooltip, shell, clock, registry, mount |
+| `chart-kit.css` | page, figure card, control and badge styles, breakpoints |
+| `types/progressive-line.js` | the first type: line that draws itself, head readout |
+| `data/transmission-investment.js` | generated data, 1,401 dense points |
+| `gen_data.py` | regenerates that data file from the yearly series |
+| `index.html` | working example, the transmission figure |
+| `self-test.html` | 16 assertions over the kit and the mounted type |
+| `build.py` | inlines everything into `dist/` for delivery |
+
+## Conventions
+
+- Figtree, vendored. No CDN at runtime.
+- Blue `#0073AB`, ink `#0f172a`, muted `#64748b`, gridline `#e2e8f0`.
+- Units in the unit line, never in an axis name.
+- One readout per chart. A second floating badge duplicates the head and reads as a stray tooltip.
