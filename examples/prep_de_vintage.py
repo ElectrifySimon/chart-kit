@@ -59,9 +59,8 @@ payload = {
         "unit": ("Gigawatts of capacity commissioned by year, cumulative, 830 generating units "
                  "in the German plant register."),
         "source": ("Bundesnetzagentur and Umweltbundesamt (2020). Kraftwerksliste [Data set], "
-                   "via Open Power System Data, Conventional power plants, version 2020-10-01. "
-                   "https://www.bundesnetzagentur.de/DE/Fachthemen/ElektrizitaetundGas/"
-                   "Versorgungssicherheit/Erzeugungskapazitaeten/Kraftwerksliste/start.html"),
+                   "via Open Power System Data, version 2020-10-01. "
+                   "https://doi.org/10.25832/conventional_power_plants/2020-10-01"),
     },
     "facts": {
         "units": len(units),
