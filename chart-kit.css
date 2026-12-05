@@ -42,8 +42,8 @@
   border: 1px solid var(--ck-line); border-radius: var(--ck-radius);
   padding: 20px 20px 16px; box-shadow: var(--ck-shadow);
 }
-.ck-title { font-size: 21px; font-weight: 700; color: #000; line-height: 1.24; margin: 0 0 6px;
-  letter-spacing: -.011em; max-width: 54ch; }
+.ck-title { font-size: 18px; font-weight: 700; color: #000; line-height: 1.28; margin: 0 0 6px;
+  letter-spacing: -.008em; max-width: 58ch; }
 .ck-unit { font-size: 13px; color: #475569; margin: 0 0 14px; max-width: 80ch; }
 .ck-plot { width: 100%; height: 430px; background: transparent; }
 .ck-foot {

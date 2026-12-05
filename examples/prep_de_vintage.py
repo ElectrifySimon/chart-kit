@@ -58,8 +58,7 @@ payload = {
                   "before 1990, and the median unit dates from 1989."),
         "unit": ("Gigawatts of capacity commissioned by year, cumulative, 830 generating units "
                  "in the German plant register."),
-        "source": ("Source: Bundesnetzagentur and Umweltbundesamt (2020), Kraftwerksliste, "
-                   "via Open Power System Data. doi.org/10.25832/conventional_power_plants/2020-10-01"),
+        "source": "Source: Bundesnetzagentur and Umweltbundesamt (2020).",
     },
     "facts": {
         "units": len(units),
