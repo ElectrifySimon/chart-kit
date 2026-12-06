@@ -81,6 +81,7 @@ def main() -> None:
             "chartType": "line-race",
             "series": [],
             "races": series,
+            "highlight": "Africa",
             "x": {"min": START, "max": END, "step": 10},
             "y": {"min": 0, "max": 7, "step": 1},
             "value": {"prefix": "", "suffix": "", "decimals": 2},
