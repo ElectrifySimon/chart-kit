@@ -18,7 +18,9 @@
 <script src="vendor/echarts.min.js"></script>
 <script src="chart-kit.js"></script>
 <script src="types/progressive-line.js"></script>
+<script src="types/line-race.js"></script>
 <script src="data/transmission-investment.js"></script>
+<script src="data/fertility-continents.js"></script>
 <script>
 (function () {
   var results = [];
@@ -96,6 +98,27 @@
     await wait(120);
     check('resize follows the container', Math.abs(handle.chart.getWidth() - plot.clientWidth) <= 2,
       handle.chart.getWidth() + ' vs ' + plot.clientWidth);
+
+    // a second type: six strokes, six head labels, one year counter
+    check('registry lists line-race', ChartKit.types().indexOf('line-race') >= 0, ChartKit.types().join(','));
+    var F = window.CHART_DATA_FERTILITY;
+    check('race data present', !!(F && F.series && F.series.length === 6));
+
+    var raceHost = document.createElement('div');
+    document.getElementById('chart').parentNode.appendChild(raceHost);
+    var race = ChartKit.mount(raceHost, {
+      type: 'line-race', data: (F && F.series) || [], duration: 1200, readout: true,
+      title: 'race', options: {x: {min: 1950, max: 2023, step: 10}, y: {min: 0, max: 7, step: 1}}
+    });
+    await wait(1600);
+    check('race completes', race.state.done === true, 'done=' + race.state.done);
+    check('race lands on 2023', Math.round(race.state.lastX) === 2023, 'x=' + race.state.lastX);
+    var heads = race.chart.getOption().series.filter(function (s) { return String(s.id).indexOf('head-') === 0; });
+    check('race draws six head labels', heads.length === 6, 'heads=' + heads.length);
+    check('race labels sit in a right band', race.chart.getOption().grid[0].right === '21%',
+      String(race.chart.getOption().grid[0].right));
+    check('race year badge filled', (raceHost.querySelector('.ck-badge .ck-year') || {}).textContent === '2023',
+      (raceHost.querySelector('.ck-badge .ck-year') || {}).textContent);
 
     // report
     var pass = results.filter(function (r) { return r.ok; }).length;

@@ -73,13 +73,29 @@ Rules that keep types interchangeable:
 
 ## Verify
 
-`self-test.html` mounts the progressive line at 1.6 s and asserts 16 things: registry, shell,
+`self-test.html` mounts the progressive line at 1.6 s and then a six-stroke line race, and asserts 23 things: registry, shell,
 canvas, width tracking, mid-run progress, completion, frame count, frame rate, tooltip arming,
-ink on the canvas, replay, and resize. Open it in a browser and read the block at the foot, or
+ink on the canvas, replay, resize, and for the race the six heads, the label band and the year badge. Open it in a browser and read the block at the foot, or
 read `window.__selfTest` from the console.
 
 Run it after any change to `chart-kit.js`. A type is not done until the self test passes with the
 type mounted.
+
+## The line race
+
+`types/line-race.js` draws several named strokes on one clock, each carrying its name and
+current value at the head, with a single year counter. Use it when the story is the gap
+opening or closing between entities, not the shape of one series.
+
+```js
+data: [{name: 'Africa', color: '#d35079', points: [[1950, 6.436], ...]}, ...]
+options: {x: {min, max, step}, y: {min, max, step}, value: {prefix, suffix, decimals},
+          emphasis: 'Africa'}
+```
+
+The names live in a reserved band on the right of the plot, so no stroke runs under its own
+label; two entities with the same value are pushed apart in pixel space instead of printing
+on top of each other. Data must share one x grid; the shortest series sets the clock.
 
 ## Files
 
@@ -88,11 +104,16 @@ type mounted.
 | `chart-kit.js` | tokens, axes, tooltip, shell, clock, registry, mount |
 | `chart-kit.css` | page, figure card, control and badge styles, breakpoints |
 | `types/progressive-line.js` | the first type: line that draws itself, head readout |
+| `types/line-race.js` | many named strokes, head labels, year counter |
 | `data/transmission-investment.js` | generated data, 1,401 dense points |
+| `data/fertility-continents.js` | six continents, UN WPP 2024 via OWID, 1950 to 2023 |
+| `data/prep_fertility.py` | refetches the OWID CSV, writes the JS and the sealed figure |
 | `examples/` | worked figures: German plant vintage from Luminus, with its prep script |
+| `examples/line-race.html` | the race, on the fertility data |
+| `examples/build_line_race.py` | single-file build of the race |
 | `gen_data.py` | regenerates that data file from the yearly series |
 | `index.html` | working example, the transmission figure |
-| `self-test.html` | 16 assertions over the kit and the mounted type |
+| `self-test.html` | 23 assertions over the kit and both mounted types |
 | `build.py` | inlines everything into `dist/` for delivery |
 
 ## Conventions

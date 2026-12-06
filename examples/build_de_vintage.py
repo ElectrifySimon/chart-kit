@@ -6,6 +6,7 @@ Output (into examples/dist/):
   German-Large-Plant-Vintage_units.csv
 """
 import base64
+import hashlib
 import csv
 import json
 import pathlib
@@ -69,3 +70,34 @@ with open(DIST / "German-Large-Plant-Vintage_units.csv", "w", newline="") as f:
         w.writerow([i, r["name"], r["energy_source"], r["capacity"] or "",
                     int(float(year)) if year else "", BASIS])
 print("csv rows", len(cum), len(rows))
+
+# ----------------------------------------------------------------- figure.json
+# The contract with chart-studio: sealed data plus the editable card defaults.
+fp = ";".join("%.2f,%.2f" % (x, y) for x, y in payload["series"])
+figure = {
+    "schema": 1,
+    "sealed": {
+        "id": "de-plant-vintage",
+        "schema": 1,
+        "chartType": "area",
+        "series": payload["series"],
+        "x": {"min": 1955, "max": 2020, "step": 10},
+        "y": {"min": 0, "max": 120, "step": 20},
+        "value": {"prefix": "", "suffix": " GW", "decimals": 1},
+        "hash": hashlib.sha256(fp.encode()).hexdigest(),
+    },
+    "card": {
+        "kicker": "Figure",
+        "headline": payload["meta"]["title"],
+        "unit": payload["meta"]["unit"],
+        "source": payload["meta"]["source"],
+        "accent": "#0073ab",
+        "ink": "#0f172a",
+        "bg": "#ffffff",
+        "format": "4:5",
+        "effect": "none",
+        "font": "inter",
+    },
+}
+(DIST / "German-Large-Plant-Vintage.figure.json").write_text(json.dumps(figure, indent=2))
+print("figure.json", figure["sealed"]["hash"][:10], len(payload["series"]), "points")

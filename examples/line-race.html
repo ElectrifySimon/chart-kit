@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Children per woman, by continent, 1950 to 2023</title>
+<link rel="stylesheet" href="../chart-kit.css">
+</head>
+<body class="ck-page">
+<div class="ck-wrap">
+  <p class="ck-label">Figure</p>
+  <h1 class="ck-lede">Every continent cut its fertility rate after 1950. Africa cut it least.</h1>
+  <div id="chart"></div>
+  <p class="ck-note" id="note"></p>
+</div>
+
+<script src="../vendor/echarts.min.js"></script>
+<script src="../chart-kit.js"></script>
+<script src="../types/line-race.js"></script>
+<script src="../data/fertility-continents.js"></script>
+<script>
+  var D = window.CHART_DATA_FERTILITY;
+  var handle = ChartKit.mount(document.getElementById('chart'), {
+    type: 'line-race',
+    data: D.series,
+    title: D.meta.title,
+    unit: D.meta.unit,
+    source: D.meta.source,
+    readout: true,
+    duration: 9000,
+    options: {
+      x: {min: 1950, max: 2023, step: 10},
+      y: {min: 0, max: 7, step: 1},
+      value: {prefix: '', suffix: '', decimals: 2},
+      emphasis: 'Africa'
+    }
+  });
+  document.getElementById('note').textContent = D.meta.note;
+  window.__chart = handle;
+</script>
+</body>
+</html>

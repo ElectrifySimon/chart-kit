@@ -201,17 +201,19 @@
     }
 
     function finishNow() {
-      if (raf) cancelAnimationFrame(raf);
-      raf = null;
+      stop();
       draw(1);
       finish();
+    }
+
+    function stop() {
+      if (raf) cancelAnimationFrame(raf);
+      raf = null;
       running = false;
     }
 
     function replay() {
-      if (raf) cancelAnimationFrame(raf);
-      raf = null;
-      running = false;
+      stop();
       state.done = false;
       state.frames = 0;
       draw(0);
@@ -247,9 +249,9 @@
 
     var handle = {
       chart: chart, state: state, shell: s,
-      draw: draw, play: play, replay: replay, finish: finishNow, resize: resize,
+      draw: draw, play: play, replay: replay, finish: finishNow, stop: stop, resize: resize,
       destroy: function () {
-        if (raf) cancelAnimationFrame(raf);
+        stop();
         window.removeEventListener('resize', resize);
         chart.dispose();
         host.innerHTML = '';
