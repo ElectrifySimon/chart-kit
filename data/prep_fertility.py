@@ -96,7 +96,7 @@ def main() -> None:
             "format": "4:5",
             "palette": "paper",
             "accent": "#FFB020",
-            "brandPlace": "footer-right",
+            "brandPlace": "header-right",
             "tags": "",
         },
     }
