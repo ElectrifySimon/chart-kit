@@ -1,8 +1,12 @@
 # chart-kit
 
 Shared infrastructure for custom charts. A custom chart is one that no engine ships: the
-progressive line, the load duration curve with a shaded band, a slope chart, a ridge of hourly
-profiles. The chart type changes; everything around it does not.
+progressive line, the line race, the load duration curve with a shaded band, a slope chart, a
+ridge of hourly profiles. The chart type changes; everything around it does not.
+
+The kit authors figures. It is not published as a site: there is no hosted demo here. A figure
+reaches an audience through [chart-studio](https://github.com/ElectrifySimon/chart-studio), which
+reads the sealed `figure.json` this kit writes. The pages under `examples/` are local build tests.
 
 This kit owns the surroundings, so a new type is a small file:
 
